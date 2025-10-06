@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>恋占いアプリ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .animate-pulse {
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-pink-200 via-purple-200 to-indigo-200 min-h-screen">
+  <div id="app"></div>
+
+  <script>
+    const allQuestions = [
+      {
+        id: 'birthMonth',
+        question: 'あなたの誕生月は?',
+        options: ['1-3月', '4-6月', '7-9月', '10-12月']
+      },
+      {
+        id: 'morning',
+        question: '今朝起きて最初に思ったことは?',
+        options: ['今日は良い日になりそう', '少し不安な気持ち', '何も考えてなかった', 'まだ眠い...']
+      },
+      {
+        id: 'encounter',
+        question: '最近、心がときめいた瞬間は?',
+        options: ['誰かの笑顔を見た時', '好きな音楽を聴いた時', '美味しいものを食べた時', '特にない']
+      },
+      {
+        id: 'weekend',
+        question: '理想の休日の過ごし方は?',
+        options: ['友達とワイワイ過ごす', '恋人と2人きりでデート', '1人でゆっくり趣味の時間', '家族と過ごす']
+      },
+      {
+        id: 'number',
+        question: '直感で選ぶ数字は?',
+        options: ['1 - 新しい始まり', '7 - 幸運の数字', '3 - 創造性', '8 - 無限の可能性']
+      },
+      {
+        id: 'season',
+        question: '好きな季節は?',
+        options: ['春 - 出会いの季節', '夏 - 情熱の季節', '秋 - 深まる季節', '冬 - 寄り添う季節']
+      },
+      {
+        id: 'communication',
+        question: '好きな人とのコミュニケーション方法は?',
+        options: ['直接会って話したい', 'LINE・メッセージ', '電話で声を聞きたい', 'SNSで様子を見る']
+      },
+      {
+        id: 'confess',
+        question: '告白されるならどんなシチュエーション?',
+        options: ['夜景の見える場所で', 'いつもの帰り道で', 'サプライズで', 'さりげなく普段の会話で']
+      },
+      {
+        id: 'gift',
+        question: 'もらって嬉しいプレゼントは?',
+        options: ['手作りのもの', '一緒に過ごす時間', '好きなもの', '花束']
+      },
+      {
+        id: 'element',
+        question: '心惹かれる自然の要素は?',
+        options: ['炎 - 情熱', '水 - 流れ', '風 - 自由', '大地 - 安定']
+      },
+      {
+        id: 'time',
+        question: '好きな時間帯は?',
+        options: ['朝 - 新鮮な気分', '昼 - 活動的', '夕方 - ロマンチック', '夜 - しっとり']
+      },
+      {
+        id: 'firstImpression',
+        question: '人の第一印象で重視するのは?',
+        options: ['笑顔', '話し方', '雰囲気', '目の印象']
+      },
+      {
+        id: 'love',
+        question: '恋愛で一番大切だと思うことは?',
+        options: ['お互いの尊重', 'ドキドキ感', '安心感', '成長できる関係']
+      },
+      {
+        id: 'distance',
+        question: '恋人との理想的な距離感は?',
+        options: ['いつも一緒にいたい', '適度に会える関係', 'お互い自由な時間も大切', '連絡は控えめが良い']
+      },
+      {
+        id: 'flower',
+        question: '直感で選ぶ花は?',
+        options: ['バラ', '桜', 'ひまわり', 'すずらん']
+      },
+      {
+        id: 'drink',
+        question: '好きな飲み物は?',
+        options: ['コーヒー', '紅茶', 'ジュース', '水・お茶']
+      },
+      {
+        id: 'music',
+        question: '心に響く音楽のジャンルは?',
+        options: ['ポップス', 'バラード', 'ロック', 'ジャズ・クラシック']
+      },
+      {
+        id: 'weather',
+        question: 'デートに最適な天気は?',
+        options: ['晴れ', '曇り', '雨', '雪']
+      },
+      {
+        id: 'animal',
+        question: '心惹かれる動物は?',
+        options: ['犬', '猫', '鳥', 'うさぎ']
+      },
+      {
+        id: 'speed',
+        question: '恋愛の進展スピードは?',
+        options: ['一目惚れタイプ', 'じっくり知ってから', '友達から始めたい', '運命に任せる']
+      },
+      {
+        id: 'place',
+        question: '落ち着く場所は?',
+        options: ['海', '山', '街中', '自分の部屋']
+      },
+      {
+        id: 'sweet',
+        question: '好きなスイーツは?',
+        options: ['ケーキ', 'チョコレート', '和菓子', 'アイスクリーム']
+      },
+      {
+        id: 'hobby',
+        question: '休日にやりたいことは?',
+        options: ['映画鑑賞', '運動・スポーツ', '買い物', '料理']
+      }
+    ];
+
+    const fortunes = [
+      {
+        title: '運命の赤い糸運',
+        rank: '大大吉',
+        todayLuck: '今日のあなたは特別な輝きを放っています。これまで気づかなかった出会いのチャンスが、実はすぐそばにあることに気づくでしょう。',
+        loveAdvice: '午後2時から5時の間が最も運気が高まります。この時間帯に外出すると、思いがけない出会いや再会があるかもしれません。普段通らない道を選んでみたり、新しいお店に立ち寄ってみるのがおすすめです。また、今日は「ありがとう」という言葉を意識的に使うことで、あなたの魅力がさらに引き立ちます。',
+        weeklyFortune: '今週は特に水曜日と金曜日がラッキーデー。新しい環境や初めての場所に足を運ぶことで、素敵な出会いの可能性が高まります。SNSやマッチングアプリを始めるのにも最適な時期です。',
+        actionPlan: '具体的なアクション：①友人の紹介や集まりには積極的に参加する ②いつもと違うルートで通勤・通学してみる ③趣味のサークルやイベントに参加してみる ④笑顔を意識して過ごす',
+        warning: '注意点：焦りは禁物。自然体でいることが一番の魅力です。また、複数の人と同時進行するのは避けましょう。',
+        luckyItem: 'ピンクゴールドのアクセサリー、または桜色の小物',
+        luckyPlace: 'カフェ・本屋・駅前・ショッピングモール',
+        luckyFood: 'いちごのスイーツ、ピンク色の食べ物',
+        luckyTime: '14:00-17:00（午後の時間帯）',
+        luckyTimeReason: 'この時間は太陽の光が柔らかく、人々がリラックスしている時間帯。カフェやショッピングなど、自然な出会いが生まれやすい時間です。',
+        compatibility: '明るく社交的で、あなたの話をよく聞いてくれる人。細やかな気配りができる人との相性が抜群です。',
+        color: 'bg-pink-100'
+      },
+      {
+        title: '深まる絆運',
+        rank: '大吉',
+        todayLuck: '既存の関係が新たなステージへと進展する予感。すでに知っている人との関係が、今日を境に変化していく可能性があります。',
+        loveAdvice: '今日は「感謝」がキーワード。普段当たり前だと思っている相手の優しさや気遣いに、改めて感謝の気持ちを伝えてみましょう。LINEやメッセージでも良いので、「いつもありがとう」の一言が関係を大きく前進させます。夜の時間帯に送るメッセージは特に効果的です。',
+        weeklyFortune: '今週は既存の人間関係を大切にすることで、思わぬ展開が。友達だと思っていた人との関係が変わるかもしれません。特に木曜日の夜は重要な会話のチャンスです。',
+        actionPlan: '具体的なアクション：①気になる人に連絡を取ってみる ②2人きりで会う機会を作る ③過去の楽しかった思い出を話題にする ④相手の好きなものをリサーチしてプレゼントを考える',
+        warning: '注意点：押し付けがましくならないように。相手のペースを尊重しながら、少しずつ距離を縮めていきましょう。',
+        luckyItem: 'ブルー系のアイテム、ペアで使えるもの',
+        luckyPlace: '2人の思い出の場所、静かな公園、美術館、水辺',
+        luckyFood: 'ブルーベリーのデザート、和菓子',
+        luckyTime: '18:00-21:00（夕方から夜）',
+        luckyTimeReason: '夕暮れ時から夜にかけては、ロマンチックな雰囲気が高まる時間帯。仕事や学校が終わり、リラックスした状態で人と接することができます。',
+        compatibility: '落ち着いていて思慮深い人。あなたのペースに合わせてくれる、包容力のある人との相性が良好です。',
+        color: 'bg-blue-100'
+      },
+      {
+        title: '情熱の炎運',
+        rank: '大吉',
+        todayLuck: 'あなたの魅力が最高潮に達しています。自信を持って前に進むことで、想像以上の結果が得られるでしょう。',
+        loveAdvice: '今日は「行動」がすべて。気になる人がいるなら、思い切って話しかけてみましょう。あなたの積極性が相手の心を動かします。告白を考えているなら、今週中が絶好のタイミング。特に夕方から夜にかけての時間帯は、ロマンチックな雰囲気が味方してくれます。いつもより少し大胆なファッションやメイクにも挑戦してみて。',
+        weeklyFortune: '今週は攻めの姿勢が吉。月曜日と土曜日が特にラッキーデー。新しい出会いを求めてイベントやパーティーに参加するのも◎。オンラインでの出会いも期待大です。',
+        actionPlan: '具体的なアクション：①気になる人を食事に誘う ②告白のタイミングを見計らう ③新しい髪型やファッションに挑戦 ④自分から積極的にコミュニケーションを取る',
+        warning: '注意点：勢いだけで突っ走らないように。相手の反応を見ながら進めましょう。また、見た目だけでなく内面も大切に。',
+        luckyItem: '赤やオレンジ系のアイテム、リップコスメ',
+        luckyPlace: 'イベント会場、ライブハウス、にぎやかな場所、夜景スポット',
+        luckyFood: '辛いもの、トマト料理、赤い果物',
+        luckyTime: '17:00-20:00（夕方から夜）',
+        luckyTimeReason: 'マジックアワーと呼ばれる夕暮れ時は、感情が高ぶりやすい時間。告白やデートの誘いに最適で、相手の心を動かしやすいタイミングです。',
+        compatibility: '情熱的で行動力のある人。あなたと一緒に新しいことに挑戦してくれる、エネルギッシュな人との相性抜群です。',
+        color: 'bg-red-100'
+      },
+      {
+        title: '癒しの森運',
+        rank: '吉',
+        todayLuck: '心の安定が幸運を引き寄せる時期。焦らず、自分のペースで進むことが大切です。内面から溢れる優しさが、あなたの魅力となります。',
+        loveAdvice: '今日は自分磨きに最適な日。外見だけでなく、読書や趣味を楽しむことで内面も磨きましょう。心に余裕があるあなたは、自然と人を惹きつけます。無理に出会いを求めるより、今は自分の時間を大切にすることが、結果的に良い出会いにつながります。緑の多い場所で過ごすと運気アップ。',
+        weeklyFortune: '今週は焦らずゆっくりと。火曜日と日曜日がリフレッシュに最適。自然に触れる時間を作ることで、心が整い、良い出会いを引き寄せる準備が整います。',
+        actionPlan: '具体的なアクション：①自分の好きなことをとことん楽しむ ②心と体を整えるセルフケア ③自然の中で過ごす時間を作る ④無理に出会いを求めず、友人との時間を大切に',
+        warning: '注意点：ネガティブな感情に飲まれないように。今は準備期間だと考えて、焦らないことが大切です。',
+        luckyItem: 'グリーン系のアイテム、植物、ハーブティー',
+        luckyPlace: '公園、植物園、森、カフェのテラス席',
+        luckyFood: 'サラダ、グリーンスムージー、抹茶スイーツ',
+        luckyTime: '10:00-13:00（午前中）',
+        luckyTimeReason: '朝から昼にかけては、心と体がリフレッシュされている時間帯。自然体でいられるため、あなたの本来の魅力が伝わりやすくなります。',
+        compatibility: '穏やかで思いやりのある人。あなたの話にじっくり耳を傾けてくれる、優しい心を持った人との相性が良いでしょう。',
+        color: 'bg-green-100'
+      },
+      {
+        title: '神秘の月運',
+        rank: '中吉',
+        todayLuck: '直感が冴え渡る時期。理屈ではなく、心の声に従うことで正しい道が開けます。予期せぬ展開があるかもしれません。',
+        loveAdvice: '今日は「直感」を大切に。気になる人からの連絡には、考えすぎずに素直な気持ちで返信しましょう。また、夜の時間帯に重要なメッセージが来る可能性が。夢や無意識が重要なヒントを与えてくれるので、朝起きた時の感覚を大切にしてください。紫色のものを身につけると、インスピレーションが高まります。',
+        weeklyFortune: '今週は水曜日が転機となる日。満月の夜は特別な力が働きます。瞑想や内省の時間を持つことで、本当に大切なものが見えてくるでしょう。',
+        actionPlan: '具体的なアクション：①直感を信じて行動する ②夜の散歩で心を落ち着ける ③日記をつけて自分の気持ちを整理 ④占いや心理テストで自己分析',
+        warning: '注意点：神秘的になりすぎて現実を見失わないように。バランスが大切です。',
+        luckyItem: '紫やシルバーのアクセサリー、月モチーフのもの',
+        luckyPlace: 'プラネタリウム、静かなバー、夜景の見える場所',
+        luckyFood: 'チーズケーキ、白いデザート、月見団子',
+        luckyTime: '20:00-23:00（夜の時間帯）',
+        luckyTimeReason: '月の満ち欠けに影響される夜の時間は、直感や感受性が高まります。深い会話や心を開くコミュニケーションに最適な時間帯です。',
+        compatibility: 'ミステリアスで知的な人。あなたの内面に興味を持ち、深い話ができる人との相性が抜群です。',
+        color: 'bg-purple-100'
+      },
+      {
+        title: '輝く太陽運',
+        rank: '大吉',
+        todayLuck: 'ポジティブなエネルギーに満ち溢れています。あなたの明るさが周りを照らし、多くの人を惹きつけるでしょう。',
+        loveAdvice: '今日は「笑顔」が最強の武器。いつもより少し大きめの声で挨拶したり、積極的に話しかけることで、良い反応が返ってきます。ランチタイムは人との交流に最適な時間。グループでの会話の中から、新しい出会いや発展のヒントが見つかるかもしれません。黄色やオレンジ色のものを取り入れると、さらに運気アップ。',
+        weeklyFortune: '今週は月曜日と金曜日が特に好調。晴れた日の外出がラッキー。スポーツやアウトドアのイベントに参加すると、活発な人との出会いが期待できます。',
+        actionPlan: '具体的なアクション：①グループ活動に参加する ②SNSで積極的に発信 ③スポーツやアウトドアを楽しむ ④明るい色の服を着る',
+        warning: '注意点：自信過剰にならないように。謙虚さも忘れずに。',
+        luckyItem: '黄色やゴールドのアイテム、太陽モチーフのもの',
+        luckyPlace: '屋外カフェ、公園、スポーツ施設、明るい場所',
+        luckyFood: 'レモンを使った料理、オレンジジュース、ひまわりの種',
+        luckyTime: '11:00-15:00（日中）',
+        luckyTimeReason: '太陽が最も高い位置にある時間帯は、エネルギーとポジティブさが最高潮に。あなたの明るさが周囲を魅了し、良い印象を与えやすい時間です。',
+        compatibility: '明るく前向きな人。一緒にいて元気をもらえる、アクティブな人との相性が最高です。',
+        color: 'bg-yellow-100'
+      }
+    ];
+
+    let step = 0;
+    let answers = {};
+    let result = null;
+    let questions = [];
+
+    function shuffleArray(array) {
+      const newArray = [...array];
+      for (let i = newArray.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+      }
+      return newArray;
+    }
+
+    function initQuestions() {
+      questions = shuffleArray(allQuestions).slice(0, 7);
+    }
+
+    function handleAnswer(answer) {
+      answers[questions[step].id] = answer;
+      
+      if (step < questions.length - 1) {
+        step++;
+        render();
+      } else {
+        calculateResult();
+      }
+    }
+
+    function calculateResult() {
+      const values = Object.values(answers);
+      const seed = values.join('').length + values[0].charCodeAt(0) + values[values.length - 1].charCodeAt(0);
+      const fortuneIndex = seed % fortunes.length;
+      result = fortunes[fortuneIndex];
+      render();
+    }
+
+    function restart() {
+      step = 0;
+      answers = {};
+      result = null;
+      initQuestions();
+      render();
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      
+      if (result) {
+        app.innerHTML = `
+          <div class="p-4 flex items-center justify-center min-h-screen">
+            <div class="max-w-2xl w-full bg-white rounded-3xl shadow-2xl p-6 md:p-8 my-6">
+              <div class="text-center mb-6">
+                <div class="inline-block p-4 bg-pink-100 rounded-full mb-4">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="rgb(236 72 153)" stroke="rgb(236 72 153)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">占い結果</h2>
+              </div>
+
+              <div class="${result.color} rounded-2xl p-6 mb-6">
+                <h3 class="text-2xl md:text-3xl font-bold text-gray-800 mb-4 flex items-center justify-center gap-2 flex-wrap">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgb(234 179 8)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path></svg>
+                  ${result.title}
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgb(234 179 8)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path></svg>
+                </h3>
+                
+                <div class="mb-6 text-center">
+                  <div class="inline-block bg-white bg-opacity-70 rounded-full px-6 py-3">
+                    <span class="text-sm font-semibold text-gray-700 mr-2">今日の運勢</span>
+                    <span class="text-3xl font-bold text-pink-600">${result.rank}</span>
+                  </div>
+                </div>
+
+                <div class="space-y-5 mt-6">
+                  <div class="bg-white bg-opacity-50 rounded-xl p-5">
+                    <h4 class="font-bold text-gray-800 mb-3 flex items-center gap-2 text-lg">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgb(234 179 8)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                      今日の全体運
+                    </h4>
+                    <p class="text-gray-700 leading-relaxed">${result.todayLuck}</p>
+                  </div>
+
+                  <div class="bg-white bg-opacity-50 rounded-xl p-5">
+                    <h4 class="font-bold text-gray-800 mb-3 flex items-center gap-2 text-lg">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgb(236 72 153)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+                      恋愛アドバイス
+                    </h4>
+                    <p class="text-gray-700 leading-relaxed">${result.loveAdvice}</p>
+                  </div>
+
+                  <div class="bg-white bg-opacity-50 rounded-xl p-5">
+                    <h4 class="font-bold text-gray-800 mb-3 flex items-center gap-2 text-lg">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgb(168 85 247)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="10" y2="10"></line></svg>
+                      今週の恋愛運
+                    </h4>
+                    <p class="text-gray-700 leading-relaxed">${result.weeklyFortune}</p>
+                  </div>
+
+                  <div class="bg-white bg-opacity-50 rounded-xl p-5">
+                    <h4 class="font-bold text-gray-800 mb-3 flex items-center gap-2 text-lg">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgb(34 197 94)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
+                      具体的な行動プラン
+                    </h4>
+                    <p class="text-gray-700 leading-relaxed whitespace-pre-line">${result.actionPlan}</p>
+                  </div>
+
+                  <div class="bg-white bg-opacity-50 rounded-xl p-5">
+                    <h4 class="font-bold text-gray-800 mb-3 text-lg">⚠️ 注意点</h4>
+                    <p class="text-gray-700 leading-relaxed">${result.warning}</p>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="bg-white bg-opacity-60 rounded-lg p-4">
+                      <h4 class="font-semibold text-gray-800 mb-2 text-sm">✨ ラッキーアイテム</h4>
+                      <p class="text-pink-600 font-semibold">${result.luckyItem}</p>
+                    </div>
+                    
+                    <div class="bg-white bg-opacity-60 rounded-lg p-4">
+                      <h4 class="font-semibold text-gray-800 mb-2 text-sm flex items-center gap-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                        ラッキースポット
+                      </h4>
+                      <p class="text-purple-600 font-semibold">${result.luckyPlace}</p>
+                    </div>
+                    
+                    <div class="bg-white bg-opacity-60 rounded-lg p-4">
+                      <h4 class="font-semibold text-gray-800 mb-2 text-sm">🍽️ ラッキーフード</h4>
+                      <p class="text-orange-600 font-semibold">${result.luckyFood}</p>
+                    </div>
+                    
+                    <div class="bg-white bg-opacity-60 rounded-lg p-4">
+                      <h4 class="font-semibold text-gray-800 mb-2 text-sm">⏰ ラッキータイム</h4>
+                      <p class="text-indigo-600 font-semibold mb-2">${result.luckyTime}</p>
+                      <p class="text-xs text-gray-600">${result.luckyTimeReason}</p>
+                    </div>
+                  </div>
+
+                  <div class="bg-white bg-opacity-60 rounded-lg p-5">
+                    <h4 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                      相性の良いタイプ
+                    </h4>
+                    <p class="text-gray-700 leading-relaxed">${result.compatibility}</p>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                onclick="restart()"
+                class="w-full bg-gradient-to-r from-pink-500 to-purple-500 text-white py-4 rounded-xl font-semibold hover:from-pink-600 hover:to-purple-600 transition-all shadow-lg"
+              >
+                もう一度占う
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        app.innerHTML = `
+          <div class="p-4 flex items-center justify-center min-h-screen">
+            <div class="max-w-lg w-full bg-white rounded-3xl shadow-2xl p-6 md:p-8">
+              <div class="text-center mb-8">
+                <div class="inline-block p-4 bg-pink-100 rounded-full mb-4 animate-pulse">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="rgb(236 72 153)" stroke="rgb(236 72 153)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+                </div>
+                <h1 class="text-4xl font-bold text-gray-800 mb-2">恋占い</h1>
+                <p class="text-gray-600">あなたの恋愛運を詳しく占います</p>
+              </div>
+
+              <div class="mb-6">
+                <div class="flex justify-between mb-2">
+                  ${questions.map((_, index) => `
+                    <div class="h-2 flex-1 mx-1 rounded-full transition-all ${index <= step ? 'bg-pink-500' : 'bg-gray-200'}"></div>
+                  `).join('')}
+                </div>
+                <p class="text-sm text-gray-500 text-center">
+                  質問 ${step + 1} / ${questions.length}
+                </p>
+              </div>
+
+              <div class="mb-8">
+                <h2 class="text-xl md:text-2xl font-semibold text-gray-800 mb-6 text-center">
+                  ${questions[step].question}
+                </h2>
+                <div class="space-y-3">
+                  ${questions[step].options.map((option, index) => `
+                    <button
+                      onclick="handleAnswer('${option.replace(/'/g, "\\'")}')"
+                      class="w-full bg-gradient-to-r from-pink-50 to-purple-50 hover:from-pink-100 hover:to-purple-100 text-gray-800 py-4 px-6 rounded-xl font-medium transition-all shadow-md hover:shadow-lg border-2 border-transparent hover:border-pink-300 text-left"
+                    >
+                      ${option}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // 初期化
+    initQuestions();
+    render();
+  </script>
+</body>
+</html>
